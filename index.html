@@ -155,6 +155,16 @@
   .validated p{font-size:14.5px}
   .validated strong{color:var(--ink)}
 
+  /* ---- Architecture flow diagram ---- */
+  .flow{margin-top:14px;display:flex;flex-direction:column;max-width:520px}
+  .flow-step{border:1px solid var(--line-strong);border-radius:10px;padding:12px 16px;background:var(--bg-soft);text-align:center}
+  .flow-step strong{display:block;font-family:"Archivo",sans-serif;font-size:15px;font-weight:700;color:var(--ink)}
+  .flow-step span{display:block;font-size:13px;color:var(--ink-2);margin-top:2px;line-height:1.5}
+  .flow-step em{display:inline-block;margin-top:6px;font-style:normal;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-strong)}
+  .flow-step--planned{border-style:dashed;background:transparent}
+  .flow-arrow{text-align:center;color:var(--accent);font-size:16px;line-height:1.3;padding:2px 0}
+  .flow-note{font-size:13px;color:var(--ink-3);margin-top:12px;max-width:520px;line-height:1.6}
+
   /* ---- Expertise clusters ---- */
   .clusters{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
   @media(max-width:860px){.clusters{grid-template-columns:1fr 1fr}}
@@ -323,7 +333,7 @@
   <!-- PROJECTS -->
   <section id="projects" aria-labelledby="projects-title">
     <div class="sec-head"><h2 class="sec-title" id="projects-title">Projects: what I built, and how it was checked</h2></div>
-    <p class="sec-intro">Two hands-on builds, described by <strong>scope, what was covered, and how the result was validated</strong> — not by tool names alone. Both come from my own technical work and graduate study.</p>
+    <p class="sec-intro">Three hands-on builds, described by <strong>scope, what was covered, and how the result was validated</strong> — not by tool names alone. They come from my own technical work and graduate study.</p>
 
     <article class="project">
       <div class="proj-meta">
@@ -364,6 +374,53 @@
         <div class="validated">
           <p><strong>Purpose:</strong> to support a planned mobile-device rollout — the pilot was designed and validated first, so the rollout decision could be made on evidence rather than assumption.</p>
         </div>
+      </div>
+    </article>
+
+    <article class="project">
+      <div class="proj-meta">
+        <h3>RBN MediaFlow</h3>
+        <p>An automated media ingest and processing platform that moves, verifies, transcodes, and prepares broadcast media assets — separating ingestion from background processing so large volumes of video move through newsroom, production, and storage environments with consistency, traceability, and control.</p>
+        <p><strong>Role:</strong> Solution Architect &amp; Developer<br><strong>Year:</strong> 2026<br><strong>Status:</strong> Functional proof of concept, ongoing development</p>
+        <div class="tags"><span class="tag">Broadcast Engineering</span><span class="tag">Software Development</span><span class="tag">Workflow Automation</span><span class="tag">PowerShell</span><span class="tag">FFmpeg / FFprobe</span><span class="tag">MXF</span></div>
+      </div>
+      <div class="proj-detail">
+        <h4>The challenge</h4>
+        <p>Broadcast production environments generate significant volumes of media in different formats, codecs, and resolutions. Manual file transfers and transcoding can introduce operational delays, incomplete transfers, inconsistent outputs, and difficulties tracking processing jobs. The objective was a reliable, repeatable workflow that reduces manual intervention while maintaining control over how media files move through the production environment.</p>
+        <h4>Media Ingest Client</h4>
+        <p>A Windows-based application that allows operators to select media folders, submit processing jobs, and transfer files to designated storage locations. The ingest workflow uses unique job identifiers, transfer verification, and readiness markers to ensure files are available for processing only after the required transfer checks succeed.</p>
+        <h4>Media Processing Engine</h4>
+        <p>A background processing service built using PowerShell, FFmpeg, and FFprobe. The engine monitors incoming jobs, inspects source media, performs transcoding, validates outputs, and creates completion markers. This separation allows ingestion and processing to operate as distinct workflow stages.</p>
+        <h4>Architecture</h4>
+        <div class="flow" role="img" aria-label="MediaFlow architecture flow: media sources feed the Windows MediaFlow ingest client, then shared ingest storage, then the MediaFlow processing engine, then validated media outputs, with a planned integration to an enterprise MAM and archive.">
+          <div class="flow-step"><strong>Media Sources</strong><span>Camera footage · MXF · MP4 · Broadcast assets</span></div>
+          <div class="flow-arrow" aria-hidden="true">↓</div>
+          <div class="flow-step"><strong>Windows MediaFlow Ingest Client</strong><span>Select files · Assign Job ID · Copy and verify</span></div>
+          <div class="flow-arrow" aria-hidden="true">↓</div>
+          <div class="flow-step"><strong>Shared Ingest Storage</strong><span>Verified transfer · READY marker</span></div>
+          <div class="flow-arrow" aria-hidden="true">↓</div>
+          <div class="flow-step"><strong>MediaFlow Processing Engine</strong><span>PowerShell · FFmpeg · FFprobe · Scheduled automation</span></div>
+          <div class="flow-arrow" aria-hidden="true">↓</div>
+          <div class="flow-step"><strong>Validated Media Outputs</strong><span>Transcoded files · Completion marker</span></div>
+          <div class="flow-arrow" aria-hidden="true">↓</div>
+          <div class="flow-step flow-step--planned"><strong>Enterprise MAM / Archive</strong><span>Future integration with xMAM</span><em>Planned integration</em></div>
+        </div>
+        <p class="flow-note">Conceptual architecture. The shared storage and dedicated processing-server design are development targets; the current proof of concept has validated the ingest and transcoding workflow.</p>
+        <h4>Technologies</h4>
+        <ul class="tight">
+          <li>Windows 11 and PowerShell</li>
+          <li>FFmpeg and FFprobe</li>
+          <li>Windows Task Scheduler</li>
+          <li>SMB and network storage</li>
+          <li>Media transcoding and validation</li>
+          <li>Job-based workflow automation</li>
+          <li>Broadcast media formats, including MXF</li>
+        </ul>
+        <div class="validated">
+          <p><strong>How it was validated:</strong> the initial proof of concept demonstrated automated ingestion and processing end to end, including a validated run involving six video files — job identification, transfer readiness checks, background transcoding, and processing completion tracking all confirmed working.</p>
+        </div>
+        <h4>Where it goes next</h4>
+        <p>Development continues toward improved error handling, deployment packaging, dedicated processing infrastructure, and future integration with enterprise Media Asset Management systems. The project combines broadcast engineering, enterprise infrastructure, and software-driven systems integration to address a practical operational need: structured automation, reliable processing, and improved visibility into media workflows.</p>
       </div>
     </article>
   </section>
